@@ -210,7 +210,7 @@ Instance.new("UICorner", PlayerTab).CornerRadius = UDim.new(0, 6)
 
 local Refresh = Instance.new("TextButton")
 Refresh.Size = UDim2.new(1, -24, 0, 32)
-Refresh.Position = UDim2.fromOffset(12, 116)
+Refresh.Position = UDim2.fromOffset(12, 121)
 Refresh.Text = "RESCAN MAPS"
 Refresh.TextColor3 = Color3.new(1, 1, 1)
 Refresh.BackgroundColor3 = Color3.fromRGB(35, 112, 185)
@@ -221,8 +221,8 @@ Instance.new("UICorner", Refresh).CornerRadius = UDim.new(0, 7)
 
 local List = Instance.new("ScrollingFrame")
 List.Name = "MapList"
-List.Size = UDim2.new(1, -24, 1, -164)
-List.Position = UDim2.fromOffset(12, 156)
+List.Size = UDim2.new(1, -24, 1, -169)
+List.Position = UDim2.fromOffset(12, 161)
 List.BackgroundColor3 = Color3.fromRGB(12, 17, 26)
 List.BorderSizePixel = 0
 List.ScrollBarThickness = 5
