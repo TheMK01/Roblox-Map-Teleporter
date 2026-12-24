@@ -1,5 +1,5 @@
 --====================================================
--- ROBLOX MAP TELEPORTER V4
+-- ROBLOX MAP TELEPORTER V5
 -- Android / Delta | Client-side Luau
 -- Finds map spawn points and offers local character teleport.
 -- Does not bypass server checks or teleport between PlaceIds.
@@ -141,7 +141,7 @@ local Header = Instance.new("TextLabel")
 Header.Size = UDim2.new(1, -58, 0, 38)
 Header.Position = UDim2.fromOffset(14, 5)
 Header.BackgroundTransparency = 1
-Header.Text = "MAP TELEPORTER  •  V4"
+Header.Text = "MAP TELEPORTER  •  V5"
 Header.TextColor3 = Color3.fromRGB(240, 246, 255)
 Header.TextSize = 13
 Header.Font = Enum.Font.GothamBold
@@ -258,58 +258,28 @@ local function clearButtons()
 end
 
 local function teleportTo(target)
-    if not target or not target:IsA("BasePart") or not target:IsDescendantOf(Workspace) then
-        Status.Text = "Điểm đến không còn khả dụng. Hãy quét lại map."
+    if not target or not target.Parent then
+        Status.Text = "Spawn point no longer exists. Rescan."
         return
     end
 
     local character = Player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not character or not humanoid or humanoid.Health <= 0 then
-        Status.Text = "Nhân vật chưa sẵn sàng hoặc đã bị hạ."
+
+    if not root or not humanoid or humanoid.Health <= 0 then
+        Status.Text = "Character unavailable or dead."
         return
     end
 
-    -- Cache destination before streaming; far destinations may take time to load.
-    local destination = target.CFrame
-    local distance = 0
-    local root = character:FindFirstChild("HumanoidRootPart")
-    if root then
-        distance = math.floor((root.Position - destination.Position).Magnitude)
-    end
-
-    Status.Text = "Đang yêu cầu tải khu vực đích (" .. tostring(distance) .. " studs)..."
-
-    local streamed, streamError = pcall(function()
-        -- RequestStreamAroundAsync yields while Roblox streams the target region.
-        -- A timeout prevents the UI action from waiting forever.
-        Player:RequestStreamAroundAsync(destination.Position, 10)
+    local ok = pcall(function()
+        pcall(function()
+            Player:RequestStreamAroundAsync(target.Position)
+        end)
+        root.CFrame = target.CFrame + Vector3.new(0, 4, 0)
     end)
 
-    if not running or not GUI.Parent then return end
-
-    character = Player.Character
-    humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    root = character and character:FindFirstChild("HumanoidRootPart")
-    if not character or not root or not humanoid or humanoid.Health <= 0 then
-        Status.Text = "Nhân vật không còn sẵn sàng. Hãy thử lại."
-        return
-    end
-
-    local moved, moveError = pcall(function()
-        -- Pivot the whole character instead of moving only its root part.
-        character:PivotTo(destination + Vector3.new(0, 5, 0))
-        root.AssemblyLinearVelocity = Vector3.zero
-        root.AssemblyAngularVelocity = Vector3.zero
-    end)
-
-    if moved then
-        Status.Text = streamed
-            and "Đã gửi lệnh dịch chuyển đến khu vực xa (client-side)."
-            or "Đã thử dịch chuyển; Roblox chưa xác nhận tải xong khu vực."
-    else
-        Status.Text = "Dịch chuyển thất bại: " .. tostring(moveError or streamError)
-    end
+    Status.Text = ok and "Teleport requested (client-side)." or "Teleport failed."
 end
 
 local function addListButton(name, label, callback, index)
@@ -537,4 +507,4 @@ _G.MAP_TELEPORTER_V1_CLEANUP = cleanup
 connect(GUI.Destroying, cleanup)
 
 refreshList()
-print("[Map Teleporter V4] Loaded. Draggable reopen button and refreshed touch UI.")
+print("[Map Teleporter V5] Loaded. Draggable reopen button and refreshed touch UI.")
