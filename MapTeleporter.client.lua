@@ -106,6 +106,74 @@ local function scanMaps()
     return #entries
 end
 
+
+--====================================================
+-- ADD-ON: KEEP DISCOVERED TELEPORT POINTS AFTER STREAM-OUT
+-- Original V2 scan/teleport/UI code above remains intact.
+--====================================================
+local originalScanMaps = scanMaps
+local persistentMapPoints = {}
+local cachedPointsFolder = Workspace:FindFirstChild("MapTeleporter_CachedPoints_V2")
+
+if not cachedPointsFolder then
+    cachedPointsFolder = Instance.new("Folder")
+    cachedPointsFolder.Name = "MapTeleporter_CachedPoints_V2"
+    cachedPointsFolder.Parent = Workspace
+end
+
+local function scanMaps()
+    -- Run the original V2 scan without changing its implementation.
+    originalScanMaps()
+
+    -- Save each discovered point's last known position.
+    for _, entry in ipairs(entries) do
+        local source = entry.target
+        if source and source.Parent then
+            local key = source:GetFullName()
+            local saved = persistentMapPoints[key]
+
+            if not saved then
+                local proxy = Instance.new("Part")
+                proxy.Name = "__MapTeleporter_CachedPoint"
+                proxy.Size = Vector3.new(1, 1, 1)
+                proxy.Anchored = true
+                proxy.Transparency = 1
+                proxy.CanCollide = false
+                proxy.CanTouch = false
+                proxy.CanQuery = false
+                proxy.CFrame = source.CFrame
+                proxy.Parent = cachedPointsFolder
+
+                saved = {
+                    name = entry.name,
+                    target = proxy
+                }
+                persistentMapPoints[key] = saved
+            else
+                saved.name = entry.name
+                saved.target.CFrame = source.CFrame
+            end
+        end
+    end
+
+    -- Rebuild the visible list from every point ever discovered this session.
+    table.clear(entries)
+    for _, saved in pairs(persistentMapPoints) do
+        if saved.target and saved.target.Parent then
+            table.insert(entries, {
+                name = saved.name,
+                target = saved.target
+            })
+        end
+    end
+
+    table.sort(entries, function(a, b)
+        return lower(a.name) < lower(b.name)
+    end)
+
+    return #entries
+end
+
 local GUI = Instance.new("ScreenGui")
 GUI.Name = GUI_NAME
 GUI.ResetOnSpawn = false
