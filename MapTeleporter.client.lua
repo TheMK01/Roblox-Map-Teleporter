@@ -1,5 +1,5 @@
 --====================================================
--- ROBLOX MAP TELEPORTER V5
+-- ROBLOX MAP TELEPORTER V2 + DRAG OPEN BUTTON
 -- Android / Delta | Client-side Luau
 -- Finds map spawn points and offers local character teleport.
 -- Does not bypass server checks or teleport between PlaceIds.
@@ -115,80 +115,50 @@ GUI.Parent = PlayerGui
 
 local Main = Instance.new("Frame")
 Main.Name = "Main"
-Main.Size = UDim2.fromOffset(300, 390)
-Main.Position = UDim2.new(0, 14, 0.2, 0)
-Main.BackgroundColor3 = Color3.fromRGB(17, 21, 31)
+Main.Size = UDim2.fromOffset(285, 350)
+Main.Position = UDim2.new(0, 12, 0.25, 0)
+Main.BackgroundColor3 = Color3.fromRGB(22, 25, 34)
 Main.BorderSizePixel = 0
 Main.Active = true
 Main.Parent = GUI
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
-
-local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(65, 91, 125)
-MainStroke.Transparency = 0.25
-MainStroke.Thickness = 1.2
-MainStroke.Parent = Main
-
-local MainGradient = Instance.new("UIGradient")
-MainGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 38, 55)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 18, 27))
-})
-MainGradient.Rotation = 90
-MainGradient.Parent = Main
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
 
 local Header = Instance.new("TextLabel")
-Header.Size = UDim2.new(1, -58, 0, 38)
-Header.Position = UDim2.fromOffset(14, 5)
+Header.Size = UDim2.new(1, -44, 0, 34)
+Header.Position = UDim2.fromOffset(10, 4)
 Header.BackgroundTransparency = 1
-Header.Text = "MAP TELEPORTER  •  V5"
-Header.TextColor3 = Color3.fromRGB(240, 246, 255)
-Header.TextSize = 13
+Header.Text = "MAP TELEPORTER V1"
+Header.TextColor3 = Color3.new(1, 1, 1)
+Header.TextSize = 14
 Header.Font = Enum.Font.GothamBold
 Header.TextXAlignment = Enum.TextXAlignment.Left
 Header.Parent = Main
 
 local Hide = Instance.new("TextButton")
-Hide.Size = UDim2.fromOffset(30, 28)
-Hide.Position = UDim2.new(1, -40, 0, 9)
-Hide.Text = "×"
-Hide.TextColor3 = Color3.fromRGB(235, 242, 255)
-Hide.BackgroundColor3 = Color3.fromRGB(49, 62, 82)
+Hide.Size = UDim2.fromOffset(28, 26)
+Hide.Position = UDim2.new(1, -34, 0, 7)
+Hide.Text = "—"
+Hide.TextColor3 = Color3.new(1, 1, 1)
+Hide.BackgroundColor3 = Color3.fromRGB(65, 70, 85)
 Hide.Font = Enum.Font.GothamBold
 Hide.TextSize = 15
 Hide.Parent = Main
 Instance.new("UICorner", Hide).CornerRadius = UDim.new(0, 6)
 
 local Status = Instance.new("TextLabel")
-Status.Size = UDim2.new(1, -24, 0, 34)
-Status.Position = UDim2.fromOffset(12, 75)
-Status.BackgroundColor3 = Color3.fromRGB(25, 34, 48)
-Status.BackgroundTransparency = 0
+Status.Size = UDim2.new(1, -20, 0, 24)
+Status.Position = UDim2.fromOffset(10, 70)
+Status.BackgroundTransparency = 1
 Status.Text = "Scanning map spawn points..."
-Status.TextColor3 = Color3.fromRGB(192, 211, 233)
-Status.TextSize = 10
+Status.TextColor3 = Color3.fromRGB(190, 200, 215)
+Status.TextSize = 11
 Status.Font = Enum.Font.Gotham
 Status.TextXAlignment = Enum.TextXAlignment.Left
 Status.Parent = Main
-Status.TextWrapped = true
-Status.TextXAlignment = Enum.TextXAlignment.Left
-local StatusPadding = Instance.new("UIPadding")
-StatusPadding.PaddingLeft = UDim.new(0, 9)
-StatusPadding.PaddingRight = UDim.new(0, 7)
-StatusPadding.Parent = Status
-Instance.new("UICorner", Status).CornerRadius = UDim.new(0, 8)
-
-local Accent = Instance.new("Frame")
-Accent.Size = UDim2.new(1, -28, 0, 2)
-Accent.Position = UDim2.fromOffset(14, 43)
-Accent.BackgroundColor3 = Color3.fromRGB(75, 166, 255)
-Accent.BorderSizePixel = 0
-Accent.Parent = Main
-Instance.new("UICorner", Accent).CornerRadius = UDim.new(1, 0)
 
 local MapTab = Instance.new("TextButton")
-MapTab.Size = UDim2.new(0.5, -14, 0, 30)
-MapTab.Position = UDim2.fromOffset(12, 48)
+MapTab.Size = UDim2.new(0.5, -12, 0, 26)
+MapTab.Position = UDim2.fromOffset(10, 40)
 MapTab.Text = "MAPS"
 MapTab.TextColor3 = Color3.new(1, 1, 1)
 MapTab.BackgroundColor3 = Color3.fromRGB(45, 105, 165)
@@ -198,8 +168,8 @@ MapTab.Parent = Main
 Instance.new("UICorner", MapTab).CornerRadius = UDim.new(0, 6)
 
 local PlayerTab = Instance.new("TextButton")
-PlayerTab.Size = UDim2.new(0.5, -14, 0, 30)
-PlayerTab.Position = UDim2.new(0.5, 2, 0, 48)
+PlayerTab.Size = UDim2.new(0.5, -12, 0, 26)
+PlayerTab.Position = UDim2.new(0.5, 2, 0, 40)
 PlayerTab.Text = "PLAYERS"
 PlayerTab.TextColor3 = Color3.new(1, 1, 1)
 PlayerTab.BackgroundColor3 = Color3.fromRGB(43, 49, 64)
@@ -209,11 +179,11 @@ PlayerTab.Parent = Main
 Instance.new("UICorner", PlayerTab).CornerRadius = UDim.new(0, 6)
 
 local Refresh = Instance.new("TextButton")
-Refresh.Size = UDim2.new(1, -24, 0, 32)
-Refresh.Position = UDim2.fromOffset(12, 121)
+Refresh.Size = UDim2.new(1, -20, 0, 30)
+Refresh.Position = UDim2.fromOffset(10, 94)
 Refresh.Text = "RESCAN MAPS"
 Refresh.TextColor3 = Color3.new(1, 1, 1)
-Refresh.BackgroundColor3 = Color3.fromRGB(35, 112, 185)
+Refresh.BackgroundColor3 = Color3.fromRGB(45, 105, 165)
 Refresh.Font = Enum.Font.GothamBold
 Refresh.TextSize = 12
 Refresh.Parent = Main
@@ -221,19 +191,15 @@ Instance.new("UICorner", Refresh).CornerRadius = UDim.new(0, 7)
 
 local List = Instance.new("ScrollingFrame")
 List.Name = "MapList"
-List.Size = UDim2.new(1, -24, 1, -169)
-List.Position = UDim2.fromOffset(12, 161)
-List.BackgroundColor3 = Color3.fromRGB(12, 17, 26)
+List.Size = UDim2.new(1, -20, 1, -140)
+List.Position = UDim2.fromOffset(10, 134)
+List.BackgroundColor3 = Color3.fromRGB(15, 18, 25)
 List.BorderSizePixel = 0
 List.ScrollBarThickness = 5
 List.CanvasSize = UDim2.new()
 List.AutomaticCanvasSize = Enum.AutomaticSize.Y
 List.Parent = Main
-Instance.new("UICorner", List).CornerRadius = UDim.new(0, 10)
-local ListStroke = Instance.new("UIStroke")
-ListStroke.Color = Color3.fromRGB(46, 62, 83)
-ListStroke.Transparency = 0.35
-ListStroke.Parent = List
+Instance.new("UICorner", List).CornerRadius = UDim.new(0, 7)
 
 local Layout = Instance.new("UIListLayout")
 Layout.Padding = UDim.new(0, 5)
@@ -285,25 +251,16 @@ end
 local function addListButton(name, label, callback, index)
     local button = Instance.new("TextButton")
     button.Name = name
-    button.Size = UDim2.new(1, -4, 0, 42)
-    button.BackgroundColor3 = Color3.fromRGB(30, 43, 61)
+    button.Size = UDim2.new(1, -4, 0, 36)
+    button.BackgroundColor3 = Color3.fromRGB(43, 49, 64)
     button.TextColor3 = Color3.new(1, 1, 1)
     button.Font = Enum.Font.Gotham
-    button.TextSize = 12
+    button.TextSize = 11
     button.TextWrapped = true
-    button.TextXAlignment = Enum.TextXAlignment.Left
     button.Text = label
     button.LayoutOrder = index
     button.Parent = List
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
-    local buttonPadding = Instance.new("UIPadding")
-    buttonPadding.PaddingLeft = UDim.new(0, 10)
-    buttonPadding.PaddingRight = UDim.new(0, 8)
-    buttonPadding.Parent = button
-    local buttonStroke = Instance.new("UIStroke")
-    buttonStroke.Color = Color3.fromRGB(62, 83, 109)
-    buttonStroke.Transparency = 0.55
-    buttonStroke.Parent = button
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
     table.insert(buttonConnections, button.Activated:Connect(callback))
 end
 
@@ -386,9 +343,9 @@ end)
 
 local Open = Instance.new("TextButton")
 Open.Name = "MAP_OPEN"
-Open.Size = UDim2.fromOffset(62, 48)
-Open.Position = UDim2.new(0, 14, 0.25, 0)
-Open.BackgroundColor3 = Color3.fromRGB(25, 125, 105)
+Open.Size = UDim2.fromOffset(54, 42)
+Open.Position = UDim2.new(0, 12, 0.25, 0)
+Open.BackgroundColor3 = Color3.fromRGB(35, 125, 95)
 Open.TextColor3 = Color3.new(1, 1, 1)
 Open.Text = "MAP\nOPEN"
 Open.TextSize = 11
@@ -396,17 +353,16 @@ Open.Font = Enum.Font.GothamBold
 Open.Visible = false
 Open.Active = true
 Open.Parent = GUI
-Instance.new("UICorner", Open).CornerRadius = UDim.new(0, 12)
-local OpenStroke = Instance.new("UIStroke")
-OpenStroke.Color = Color3.fromRGB(120, 230, 195)
-OpenStroke.Thickness = 1.2
-OpenStroke.Transparency = 0.15
-OpenStroke.Parent = Open
+Instance.new("UICorner", Open).CornerRadius = UDim.new(0, 8)
 
 connect(Hide.Activated, function()
     Main.Visible = false
     Open.Visible = true
 end)
+
+local openDragging = false
+local openDragInput, openDragStart, openStartPosition
+local suppressOpenTap = false
 
 connect(Open.Activated, function()
     if suppressOpenTap then
@@ -417,33 +373,29 @@ connect(Open.Activated, function()
     Open.Visible = false
 end)
 
--- Drag the main panel by its title and the floating reopen button itself.
-local dragging = false
-local dragInput, dragStart, startPosition
-local openDragging = false
-local openDragInput, openDragStart, openStartPosition
-local suppressOpenTap = false
-local function isPointerInput(input)
-    return input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseButton1
-end
-
-connect(Header.InputBegan, function(input)
-    if isPointerInput(input) then
-        dragging = true
-        dragInput = input
-        dragStart = input.Position
-        startPosition = Main.Position
-    end
-end)
-
+-- Drag the floating MAP OPEN button with touch or mouse.
 connect(Open.InputBegan, function(input)
-    if isPointerInput(input) then
+    if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1 then
         openDragging = true
         openDragInput = input
         openDragStart = input.Position
         openStartPosition = Open.Position
         suppressOpenTap = false
+    end
+end)
+
+-- Drag the panel by its title area (touch or mouse).
+local dragging = false
+local dragInput, dragStart, startPosition
+
+connect(Header.InputBegan, function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragInput = input
+        dragStart = input.Position
+        startPosition = Main.Position
     end
 end)
 
@@ -507,4 +459,4 @@ _G.MAP_TELEPORTER_V1_CLEANUP = cleanup
 connect(GUI.Destroying, cleanup)
 
 refreshList()
-print("[Map Teleporter V5] Loaded. Draggable reopen button and refreshed touch UI.")
+print("[Map Teleporter V2] Loaded. Floating open button is draggable.")
