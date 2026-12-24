@@ -1,6 +1,6 @@
 # Roblox Map Teleporter
 
-**Current version: V2**
+**Current version: V3**
 
 A standalone client-side Luau utility for Roblox experiences that expose map spawn points.
 
@@ -15,6 +15,8 @@ A standalone client-side Luau utility for Roblox experiences that expose map spa
 - Displays discovered destinations in a compact, touch-friendly GUI.
 - Shows clearer area labels by preferring meaningful map/zone/arena containers over technical spawn folders.
 - Switch between the **MAPS** tab and the **PLAYERS** tab.
+- Drag the floating **MAP OPEN** button anywhere on screen; dragging does not trigger the open action.
+- Refreshed compact mobile interface with clearer contrast, rounded panels, and improved touch targets.
 - Tap a destination to request local character movement.
 - Select another player to request a client-side move near their character; refresh the list when needed.
 - Rescan after streamed map content appears.
