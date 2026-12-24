@@ -1,5 +1,5 @@
 --====================================================
--- ROBLOX MAP TELEPORTER V1
+-- ROBLOX MAP TELEPORTER V2
 -- Android / Delta | Client-side Luau
 -- Finds map spawn points and offers local character teleport.
 -- Does not bypass server checks or teleport between PlaceIds.
@@ -25,6 +25,7 @@ local connections = {}
 local buttonConnections = {}
 local running = true
 local entries = {}
+local mode = "MAPS"
 
 local function connect(signal, callback)
     local c = signal:Connect(callback)
@@ -46,21 +47,38 @@ local function isSpawnName(name)
         or name:find("playerstart", 1, true) ~= nil
 end
 
+local GENERIC_AREA_NAMES = {
+    spawn = true, spawns = true, spawnlocation = true, spawnlocations = true,
+    teleport = true, teleports = true, points = true, locations = true,
+    folder = true, model = true, workspace = true, map = true,
+    effects = true, assets = true, objects = true
+}
+
 local function getMapLabel(part)
+    -- Prefer the closest meaningful named container over technical folders.
     local node = part.Parent
+    local closestArea
+    local mapAncestor
+
     while node and node ~= Workspace do
-        local n = lower(node.Name)
-        if n:find("map", 1, true)
-            or n:find("arena", 1, true)
-            or n:find("world", 1, true)
-            or n:find("zone", 1, true)
-            or n:find("stage", 1, true)
-            or n:find("level", 1, true) then
-            return node.Name .. " / " .. part.Name
+        local name = tostring(node.Name)
+        local n = lower(name)
+        if not GENERIC_AREA_NAMES[n] and not n:match("^spawn[_%s%-]?%d*$") then
+            if not closestArea then closestArea = name end
+            if n:find("map", 1, true) or n:find("world", 1, true)
+                or n:find("arena", 1, true) or n:find("zone", 1, true)
+                or n:find("stage", 1, true) or n:find("level", 1, true) then
+                mapAncestor = name
+            end
         end
         node = node.Parent
     end
-    return part:GetFullName()
+
+    local area = closestArea or part.Name
+    if mapAncestor and mapAncestor ~= area then
+        return area .. "  •  " .. mapAncestor
+    end
+    return area
 end
 
 local function scanMaps()
@@ -97,7 +115,7 @@ GUI.Parent = PlayerGui
 
 local Main = Instance.new("Frame")
 Main.Name = "Main"
-Main.Size = UDim2.fromOffset(270, 310)
+Main.Size = UDim2.fromOffset(285, 350)
 Main.Position = UDim2.new(0, 12, 0.25, 0)
 Main.BackgroundColor3 = Color3.fromRGB(22, 25, 34)
 Main.BorderSizePixel = 0
@@ -129,7 +147,7 @@ Instance.new("UICorner", Hide).CornerRadius = UDim.new(0, 6)
 
 local Status = Instance.new("TextLabel")
 Status.Size = UDim2.new(1, -20, 0, 24)
-Status.Position = UDim2.fromOffset(10, 40)
+Status.Position = UDim2.fromOffset(10, 70)
 Status.BackgroundTransparency = 1
 Status.Text = "Scanning map spawn points..."
 Status.TextColor3 = Color3.fromRGB(190, 200, 215)
@@ -138,9 +156,31 @@ Status.Font = Enum.Font.Gotham
 Status.TextXAlignment = Enum.TextXAlignment.Left
 Status.Parent = Main
 
+local MapTab = Instance.new("TextButton")
+MapTab.Size = UDim2.new(0.5, -12, 0, 26)
+MapTab.Position = UDim2.fromOffset(10, 40)
+MapTab.Text = "MAPS"
+MapTab.TextColor3 = Color3.new(1, 1, 1)
+MapTab.BackgroundColor3 = Color3.fromRGB(45, 105, 165)
+MapTab.Font = Enum.Font.GothamBold
+MapTab.TextSize = 11
+MapTab.Parent = Main
+Instance.new("UICorner", MapTab).CornerRadius = UDim.new(0, 6)
+
+local PlayerTab = Instance.new("TextButton")
+PlayerTab.Size = UDim2.new(0.5, -12, 0, 26)
+PlayerTab.Position = UDim2.new(0.5, 2, 0, 40)
+PlayerTab.Text = "PLAYERS"
+PlayerTab.TextColor3 = Color3.new(1, 1, 1)
+PlayerTab.BackgroundColor3 = Color3.fromRGB(43, 49, 64)
+PlayerTab.Font = Enum.Font.GothamBold
+PlayerTab.TextSize = 11
+PlayerTab.Parent = Main
+Instance.new("UICorner", PlayerTab).CornerRadius = UDim.new(0, 6)
+
 local Refresh = Instance.new("TextButton")
-Refresh.Size = UDim2.new(1, -20, 0, 32)
-Refresh.Position = UDim2.fromOffset(10, 66)
+Refresh.Size = UDim2.new(1, -20, 0, 30)
+Refresh.Position = UDim2.fromOffset(10, 94)
 Refresh.Text = "RESCAN MAPS"
 Refresh.TextColor3 = Color3.new(1, 1, 1)
 Refresh.BackgroundColor3 = Color3.fromRGB(45, 105, 165)
@@ -151,8 +191,8 @@ Instance.new("UICorner", Refresh).CornerRadius = UDim.new(0, 7)
 
 local List = Instance.new("ScrollingFrame")
 List.Name = "MapList"
-List.Size = UDim2.new(1, -20, 1, -112)
-List.Position = UDim2.fromOffset(10, 106)
+List.Size = UDim2.new(1, -20, 1, -140)
+List.Position = UDim2.fromOffset(10, 134)
 List.BackgroundColor3 = Color3.fromRGB(15, 18, 25)
 List.BorderSizePixel = 0
 List.ScrollBarThickness = 5
@@ -208,35 +248,98 @@ local function teleportTo(target)
     Status.Text = ok and "Teleport requested (client-side)." or "Teleport failed."
 end
 
+local function addListButton(name, label, callback, index)
+    local button = Instance.new("TextButton")
+    button.Name = name
+    button.Size = UDim2.new(1, -4, 0, 36)
+    button.BackgroundColor3 = Color3.fromRGB(43, 49, 64)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Font = Enum.Font.Gotham
+    button.TextSize = 11
+    button.TextWrapped = true
+    button.Text = label
+    button.LayoutOrder = index
+    button.Parent = List
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
+    table.insert(buttonConnections, button.Activated:Connect(callback))
+end
+
 local function refreshList()
-    local count = scanMaps()
     clearButtons()
 
-    for index, entry in ipairs(entries) do
-        local button = Instance.new("TextButton")
-        button.Name = "Map_" .. index
-        button.Size = UDim2.new(1, -4, 0, 34)
-        button.BackgroundColor3 = Color3.fromRGB(43, 49, 64)
-        button.TextColor3 = Color3.new(1, 1, 1)
-        button.Font = Enum.Font.Gotham
-        button.TextSize = 11
-        button.TextWrapped = true
-        button.Text = entry.name
-        button.LayoutOrder = index
-        button.Parent = List
-        Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
+    if mode == "MAPS" then
+        local count = scanMaps()
+        for index, entry in ipairs(entries) do
+            addListButton("Map_" .. index, entry.name, function()
+                teleportTo(entry.target)
+            end, index)
+        end
+        Status.Text = count > 0
+            and (tostring(count) .. " khu vực/điểm dịch chuyển. Chạm để đến.")
+            or "Không tìm thấy điểm spawn có thể nhận diện."
+        Refresh.Text = "RESCAN MAPS"
+        MapTab.BackgroundColor3 = Color3.fromRGB(45, 105, 165)
+        PlayerTab.BackgroundColor3 = Color3.fromRGB(43, 49, 64)
+    else
+        local playerList = {}
+        for _, targetPlayer in ipairs(Players:GetPlayers()) do
+            if targetPlayer ~= Player then table.insert(playerList, targetPlayer) end
+        end
+        table.sort(playerList, function(a, b)
+            return lower(a.DisplayName) < lower(b.DisplayName)
+        end)
 
-        table.insert(buttonConnections, button.Activated:Connect(function()
-            teleportTo(entry.target)
-        end))
+        for index, targetPlayer in ipairs(playerList) do
+            local label = targetPlayer.DisplayName .. "  (@" .. targetPlayer.Name .. ")"
+            addListButton("Player_" .. targetPlayer.UserId, label, function()
+                local character = targetPlayer.Character
+                local targetRoot = character and character:FindFirstChild("HumanoidRootPart")
+                if not targetRoot then
+                    Status.Text = "Người chơi chưa tải nhân vật hoặc đã rời game."
+                    return
+                end
+                local ok = pcall(function()
+                    pcall(function()
+                        Player:RequestStreamAroundAsync(targetRoot.Position)
+                    end)
+                    local myCharacter = Player.Character
+                    local myRoot = myCharacter and myCharacter:FindFirstChild("HumanoidRootPart")
+                    local myHumanoid = myCharacter and myCharacter:FindFirstChildOfClass("Humanoid")
+                    if not myRoot or not myHumanoid or myHumanoid.Health <= 0 then
+                        error("Local character unavailable")
+                    end
+                    myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 2, 4)
+                end)
+                Status.Text = ok
+                    and ("Đã gửi yêu cầu dịch chuyển đến " .. targetPlayer.DisplayName .. " (client-side).")
+                    or "Không thể dịch chuyển đến người chơi này."
+            end, index)
+        end
+
+        Status.Text = #playerList > 0
+            and (tostring(#playerList) .. " người chơi. Chạm tên để đến gần họ.")
+            or "Không có người chơi nào khác trong server."
+        Refresh.Text = "REFRESH PLAYERS"
+        MapTab.BackgroundColor3 = Color3.fromRGB(43, 49, 64)
+        PlayerTab.BackgroundColor3 = Color3.fromRGB(45, 105, 165)
     end
-
-    Status.Text = count > 0
-        and (tostring(count) .. " spawn point(s) found. Tap a destination.")
-        or "No recognizable spawn points found."
 end
 
 connect(Refresh.Activated, refreshList)
+connect(MapTab.Activated, function()
+    mode = "MAPS"
+    refreshList()
+end)
+connect(PlayerTab.Activated, function()
+    mode = "PLAYERS"
+    refreshList()
+end)
+connect(Players.PlayerAdded, function()
+    if mode == "PLAYERS" then refreshList() end
+end)
+connect(Players.PlayerRemoving, function()
+    if mode == "PLAYERS" then refreshList() end
+end)
 
 local Open = Instance.new("TextButton")
 Open.Name = "MAP_OPEN"
@@ -319,4 +422,4 @@ _G.MAP_TELEPORTER_V1_CLEANUP = cleanup
 connect(GUI.Destroying, cleanup)
 
 refreshList()
-print("[Map Teleporter V1] Loaded. Spawn-point scan only; client-side movement.")
+print("[Map Teleporter V2] Loaded. Area labels and player teleport are client-side.")
